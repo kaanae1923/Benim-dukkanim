@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Benim Dükkanım — 2D Minimalist İşletme</title>
+  <style>
+    :root {
+      --bg: #f1f3f6;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --lime: #65a30d;
+      --lime-soft: #f7fee7;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .wrap.in-game {
+      justify-content: flex-start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.compact {
+      padding: 12px;
+      border-radius: 18px;
+    }
+
+    .cobweb {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .cobweb.tl { top: 0; left: 0; }
+    .cobweb.tr { top: 0; right: 0; transform: scaleX(-1); }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.amber { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .pill.green { background: var(--green-soft); border-color: #a7f3d0; color: #065f46; }
+    .pill.blue { background: var(--blue-soft); border-color: #bfdbfe; color: #1d4ed8; }
+    .pill.red { background: var(--red-soft); border-color: #fecaca; color: #b91c1c; }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 14px;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+    button.btn-green {
+      background: var(--green);
+      color: #fff;
+      border: none;
+    }
+    button.btn-amber {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+    button.btn-orange {
+      background: var(--amber);
+      color: #fff;
+      border: none;
+    }
+    button.btn-dark {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+    }
+    button.btn-danger-soft {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    /* ANA MENÜ */
+    .home-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+    .home-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .home-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 310px;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .stat-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-strip small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .stat-strip strong {
+      font-size: 0.95rem;
+    }
+    .menu-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .menu-stack button {
+      width: 100%;
+      padding: 14px;
+      font-size: 0.96rem;
+    }
+    .home-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* 2D SAHNE */
+    .stage {
+      position: relative;
+      height: 170px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #f1f5f9 74%, #e2e8f0 74%, #cbd5e1 100%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .character {
+      position: absolute;
+      left: 24px;
+      bottom: 24px;
+      width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .order-bubble {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      text-align: center;
+      min-width: 48px;
+    }
+    .patience-mini {
+      width: 40px;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0 auto 3px;
+    }
+    .patience-mini > div {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fde047;
+      border: 3px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1e293b;
+      position: relative;
+    }
+    .avatar::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 24px;
+      height: 10px;
+      border-radius: 10px 10px 0 0;
+      background: #2563eb;
+    }
+
+    /* SAHNEDEKİ TEZGAH BLOKU */
+    .stage-station {
+      position: absolute;
+      right: 16px;
+      bottom: 22px;
+      width: 152px;
+      height: 54px;
+      border-radius: 12px;
+      border: 2px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .stage-station small {
+      font-size: 0.68rem;
+      opacity: 0.92;
+    }
+    .stage-station strong {
+      font-size: 0.78rem;
+    }
+    .slice-flash {
+      animation: pulseSlice 0.25s ease;
+    }
+    @keyframes pulseSlice {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* MÜŞTERİ KARTI */
+    .cust-card {
+      border: 1.5px solid #fde047;
+      background: #fefce8;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .p-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .p-bar > div {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s linear;
+    }
+
+    /* HAZIRLAMA MASASI */
+    .prep-box {
+      border: 1.5px solid #a7f3d0;
+      background: #ecfdf5;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* KIRTASIYE / BARKOD ŞERİDİ */
+    .barcode-zone {
+      border: 1.5px dashed #34d399;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: none;
+      user-select: none;
+    }
+    .item-tile {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .barcode-tag {
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* MANAV TERAZİ PANELİ */
+    .scale-panel {
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scale-readout {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .scale-readout small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .scale-readout strong {
+      font-size: 1.45rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .scale-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .scale-btns button {
+      background: #fff;
+      padding: 10px 8px;
+      font-size: 0.85rem;
+    }
+    .scale-btns button.reset-btn {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    /* DÖNER KESİM & MALZEME PANELİ */
+    .doner-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .cut-pad {
+      background: #fef9c3;
+      border: 1.5px solid #fde047;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      background: #fff;
+      text-align: center;
+    }
+    .step-btn.step-active {
+      background: #fde68a;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+    .step-btn.step-done {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .approve-btn {
+      width: 100%;
+      background: #a7f3d0;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-weight: 800;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .approve-btn.ready {
+      background: var(--green);
+      color: #fff;
+      border: none;
+    }
+
+    /* GÜNLÜK ÖZET ŞERİDİ */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .sum-box {
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .sum-box.income { background: var(--green-soft); border-color: #bbf7d0; color: #15803d; }
+    .sum-box.penalty { background: var(--red-soft); border-color: #fecaca; color: #dc2626; }
+    .sum-box.delivered { background: var(--soft); color: var(--text); }
+    .sum-box small { display: block; font-size: 0.72rem; font-weight: 600; }
+    .sum-box strong { font-size: 0.96rem; font-weight: 800; }
+
+    /* MODAL & DÜKKAN SEÇİM KARTLARI */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .shop-pick-card {
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      transition: transform 0.08s ease;
+    }
+    .shop-pick-card:active { transform: scale(0.99); }
+    .shop-pick-card.featured {
+      background: #fefce8;
+      border-color: #facc15;
+    }
+    .shop-pick-card.bakkal {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .shop-pick-card.manav {
+      background: #f7fee7;
+      border-color: #bef264;
+    }
+    .shop-pick-card.kirtasiye {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .diff-card {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .diff-card.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .diff-card.active small {
+      color: #d1fae5;
+    }
+    .diff-card small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 3px;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .screen { display: none; flex-direction: column; gap: 10px; }
+    .screen.active { display: flex; }
+  </style>
+</head>
+<body>
+  <div id="appWrap" class="wrap">
+    <!-- ANA MENÜ -->
+    <section id="homeScreen" class="screen active">
+      <div class="card">
+        <svg class="cobweb tl" viewBox="0 0 100 100"><path d="M0,0 L100,0 M0,0 L85,45 M0,0 L45,85 M0,0 L0,100 M25,0 Q20,20 0,25 M50,0 Q42,42 0,50 M75,0 Q62,62 0,75" stroke="#64748b" fill="none" stroke-width="1.5"/></svg>
+        <svg class="cobweb tr" viewBox="0 0 100 100"><path d="M0,0 L100,0 M0,0 L85,45 M0,0 L45,85 M0,0 L0,100 M25,0 Q20,20 0,25 M50,0 Q42,42 0,50 M75,0 Q62,62 0,75" stroke="#64748b" fill="none" stroke-width="1.5"/></svg>
+
+        <div class="home-center">
+          <span class="pill amber">🏪 2D Minimalist İşletme</span>
+          <h1 class="home-title">Benim Dükkanım</h1>
+          <p class="home-sub">Dükkanını seç, stoklarını yönet, müşterileri memnun et ve işletmeni büyüt.</p>
+
+          <div class="stat-strip">
+            <div>
+              <small>Kayıtlı Gün</small>
+              <strong id="homeDay">Gün 1</strong>
+            </div>
+            <div>
+              <small>Kasa</small>
+              <strong id="homeMoney" style="color:var(--green);">120 ₺</strong>
+            </div>
+            <div>
+              <small>Teslim Edilen</small>
+              <strong id="homeServed" style="color:#d97706;">0</strong>
+            </div>
+          </div>
+
+          <div class="menu-stack">
+            <button id="continueBtn" class="btn-green" onclick="handlePlay()">▶ Devam Et</button>
+            <button class="btn-amber" onclick="openModal('shopModal')">🏪 Yeni Dükkan Aç / Dükkan Değiştir</button>
+            <button onclick="openModal('settingsModal')">⚙️ Ayarlar</button>
+            <button onclick="openModal('howModal')">📖 Nasıl Oynanır?</button>
+          </div>
+
+          <div class="home-footer">
+            <span>Zorluk: <strong id="homeDiffLabel" style="color:var(--text);">Orta</strong></span>
+            <span style="color:var(--green); font-weight:700;">• Anlık Kayıt Açık</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section id="gameScreen" class="screen">
+      <div class="card compact" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="row">
+          <button class="btn-sm" onclick="goHome()">🏠 Menü</button>
+          <span id="topShopBadge" class="pill amber">🥙 Tavuk Dönerci</span>
+          <span id="topDayBadge" class="pill">Gün 1</span>
+          <span id="topMoneyBadge" class="pill green">120 ₺</span>
+        </div>
+
+        <div class="row">
+          <span id="topCustBadge" class="pill blue">Müşteri: 1/1</span>
+          <span id="topTimerBadge" class="pill red">59s</span>
+        </div>
+
+        <div class="row">
+          <span id="topDiffBadge" class="pill">Orta</span>
+          <button class="btn-sm btn-orange" onclick="openModal('upgradeModal')">🛠️ Geliştir</button>
+          <button class="btn-sm btn-dark" onclick="endDayEarly()">Günü Bitir</button>
+          <button class="btn-sm" onclick="openModal('marketModal')">Dükkan</button>
+          <button id="soundMiniBtn" class="btn-sm" onclick="toggleSound()">🔊</button>
+        </div>
+
+        <div id="stockPills" class="row"></div>
+
+        <div class="between" style="font-size:0.78rem; padding-top:2px;">
+          <span style="color:var(--muted);">İptal/Kaçan: <strong style="color:var(--red);">-10 ₺</strong></span>
+          <span id="saveStatusText" style="color:var(--green); font-weight:700;">✓ Kaydedildi</span>
+        </div>
+      </div>
+
+      <!-- 2D DÜKKAN SAHNESİ -->
+      <div class="card compact">
+        <div id="stageArea" class="stage">
+          <svg class="cobweb tl" viewBox="0 0 100 100"><path d="M0,0 L100,0 M0,0 L85,45 M0,0 L45,85 M0,0 L0,100 M25,0 Q20,20 0,25 M50,0 Q42,42 0,50" stroke="#64748b" fill="none" stroke-width="1.5"/></svg>
+          <svg class="cobweb tr" viewBox="0 0 100 100"><path d="M0,0 L100,0 M0,0 L85,45 M0,0 L45,85 M0,0 L0,100 M25,0 Q20,20 0,25 M50,0 Q42,42 0,50" stroke="#64748b" fill="none" stroke-width="1.5"/></svg>
+
+          <div id="charBox" class="character" style="display:none;">
+            <div class="order-bubble">
+              <div class="patience-mini"><div id="miniPatienceFill" style="width:100%;"></div></div>
+              <div id="bubbleIcon" style="font-size:1rem;">🥙</div>
+            </div>
+            <div id="charAvatar" class="avatar">A</div>
+          </div>
+
+          <div id="stageStation" class="stage-station" onclick="stationQuickAction()">
+            <strong id="stationTitle">🔪 Döner Tezgahı</strong>
+            <small id="stationSub">Sürükle = +1 Dilim</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÜŞTERİLER KARTI -->
+      <div class="card compact">
+        <div class="between" style="margin-bottom:8px;">
+          <strong style="font-size:0.95rem;">Müşteriler</strong>
+          <span id="capInfo" style="font-size:0.78rem; color:var(--muted);">Kapasite: 1 • Günlük: 5</span>
+        </div>
+        <div id="customersBox" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- HAZIRLAMA MASASI KARTI -->
+      <div class="card compact">
+        <div class="between">
+          <div>
+            <strong style="font-size:0.95rem;">Hazırlama Masası</strong>
+            <div id="prepSub" style="font-size:0.8rem; color:var(--muted);">Bekleyen müşteri yok</div>
+          </div>
+          <button class="btn-sm btn-danger-soft" onclick="rejectCustomer()">Geri Çevir (-10 ₺)</button>
+        </div>
+
+        <div id="prepBody" class="prep-box"></div>
+
+        <div class="summary-strip">
+          <div class="sum-box income">
+            <small>Günlük Gelir</small>
+            <strong id="sumIncome">+0 ₺</strong>
+          </div>
+          <div class="sum-box penalty">
+            <small>Cezalar</small>
+            <strong id="sumPenalty">-0 ₺</strong>
+          </div>
+          <div class="sum-box delivered">
+            <small>Teslim</small>
+            <strong id="sumDelivered">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DÜKKAN SEÇİM MODALI -->
+  <div id="shopModal" class="backdrop" onclick="closeBackdrop(event, 'shopModal')">
+    <div class="modal">
+      <div class="between">
+        <strong>🏪 Dükkan Seç</strong>
+        <button class="btn-sm" onclick="closeModal('shopModal')">Kapat</button>
+      </div>
+
+      <div class="shop-pick-card featured" onclick="startNewShop('donerci')">
+        <div class="between" style="margin-bottom:4px;">
+          <span style="font-size:1.3rem;">🥙</span>
+          <span class="pill amber">Öne Çıkan</span>
+        </div>
+        <strong style="font-size:1rem;">Tavuk Dönerci</strong>
+        <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">1 sürükleme = 1 dilim döner kes, Lavaş, Tavuk Döner, Turşu, Acı Sos, Mayonez ve Ayran hazırla.</p>
+      </div>
+
+      <div class="shop-pick-card bakkal" onclick="startNewShop('bakkal')">
+        <div style="font-size:1.3rem; margin-bottom:4px;">🛒</div>
+        <strong style="font-size:1rem;">Mahalle Bakkalı</strong>
+        <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">Ekmek & süt okut, peynir, zeytin ve şekerleme tart, meyve suyu doldur.</p>
+      </div>
+
+      <div class="shop-pick-card manav" onclick="startNewShop('manav')">
+        <div style="font-size:1.3rem; margin-bottom:4px;">🥬</div>
+        <strong style="font-size:1rem;">Manav</strong>
+        <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">Domates & salatalık poşetle, elma, muz ve çilek tart, taze sıkılmış meyve suyu hazırla.</p>
+      </div>
+
+      <div class="shop-pick-card kirtasiye" onclick="startNewShop('kirtasiye')">
+        <div style="font-size:1.3rem; margin-bottom:4px;">📚</div>
+        <strong style="font-size:1rem;">Kırtasiye</strong>
+        <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">Defter & kalem seti okut, fotokopi çek, boya seti, dosya ve silgi hazırla.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR MODALI -->
+  <div id="settingsModal" class="backdrop" onclick="closeBackdrop(event, 'settingsModal')">
+    <div class="modal">
+      <div class="between">
+        <strong>⚙️ Ayarlar</strong>
+        <button class="btn-sm" onclick="closeModal('settingsModal')">Kapat</button>
+      </div>
+
+      <div>
+        <strong style="font-size:0.9rem;">Oyun Zorluğu</strong>
+        <p style="font-size:0.78rem; color:var(--muted); margin:4px 0 8px;">Kolay modda müşteri sabrı çok uzundur, kazanç yüksektir; tedarik ve geliştirme ücretleri %50 indirimlidir.</p>
+        <div class="diff-grid">
+          <div id="diffCard-easy" class="diff-card" onclick="setDifficulty('easy')">
+            <strong>Kolay</strong>
+            <small>Çok Sabırlı<br>+%50 Para<br>%50 Ucuz Pazar & Geliştirme</small>
+          </div>
+          <div id="diffCard-medium" class="diff-card" onclick="setDifficulty('medium')">
+            <strong>Orta</strong>
+            <small>Dengeli Sabır<br>Normal Para<br>Normal Fiyatlar</small>
+          </div>
+          <div id="diffCard-hard" class="diff-card" onclick="setDifficulty('hard')">
+            <strong>Zor</strong>
+            <small>Hızlı Sabır<br>-%20 Para<br>Yüksek Maliyet</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-item">
+        <div>
+          <strong style="font-size:0.88rem;">Ses Efektleri</strong>
+          <div style="font-size:0.75rem; color:var(--muted);">Kesim, kasa ve uyarı sesleri</div>
+        </div>
+        <button id="soundSetBtn" class="btn-sm btn-green" onclick="toggleSound()">Açık 🔊</button>
+      </div>
+
+      <div class="list-item" style="background:var(--red-soft); border-color:#fecaca;">
+        <div>
+          <strong style="font-size:0.88rem; color:var(--red);">Kayıtlı İlerlemeyi Sıfırla</strong>
+          <div style="font-size:0.75rem; color:#991b1b;">Tüm para, gün, stok ve yükseltme kayıtlarını siler.</div>
+        </div>
+        <button class="btn-sm" style="background:var(--red); color:#fff; border:none;" onclick="resetGame()">Sıfırla</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-sm btn-dark" onclick="closeModal('settingsModal')">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NASIL OYNANIR MODALI -->
+  <div id="howModal" class="backdrop" onclick="closeBackdrop(event, 'howModal')">
+    <div class="modal">
+      <div class="between">
+        <strong>📖 Nasıl Oynanır?</strong>
+        <button class="btn-sm" onclick="closeModal('howModal')">Kapat</button>
+      </div>
+      <p style="font-size:0.83rem; color:var(--muted); margin:0;">1. <strong>Dönerci:</strong> Sol panelde sürükle & bırak ile kesim yap, sağda istenen malzemeleri (Acı Sos, Mayonez, Turşu) sırayla ekleyip <strong>Lavaş Sar & Teslim Et</strong> de.</p>
+      <p style="font-size:0.83rem; color:var(--muted); margin:0;">2. <strong>Bakkal ve Kırtasiye:</strong> Ürünü sağdaki <strong>BARKOD</strong> alanına sürükleyerek okut.</p>
+      <p style="font-size:0.83rem; color:var(--muted); margin:0;">3. <strong>Manav:</strong> Terazide hedef kiloyu (örneğin <strong>2.5 kg</strong>) <strong>+0.5 kg</strong> ve <strong>+0.1 kg</strong> ile ayarla ve <strong>Tartıyı Onayla & Teslim Et</strong> butonuna bas.</p>
+      <p style="font-size:0.83rem; color:var(--muted); margin:0;">4. <strong>Cezalar & Geliştirme:</strong> İptal/kaçan müşteri veya erken gün bitirme <strong>-10 ₺</strong> ceza yazar. Depo geliştirmesi sınırsızdır ve <strong>5. seviyeden sonra 2'ye katlanır</strong>. <strong>Kolay</strong> modda pazar ve geliştirmeler <strong>%50 ucuzlar</strong>.</p>
+    </div>
+  </div>
+
+  <!-- GELİŞTİRME MODALI -->
+  <div id="upgradeModal" class="backdrop" onclick="closeBackdrop(event, 'upgradeModal')">
+    <div class="modal">
+      <div class="between">
+        <strong>🛠️ Dükkanı Geliştir</strong>
+        <button class="btn-sm" onclick="closeModal('upgradeModal')">Kapat</button>
+      </div>
+      <div id="upgradeList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- TEDARİK PAZARI MODALI -->
+  <div id="marketModal" class="backdrop" onclick="closeBackdrop(event, 'marketModal')">
+    <div class="modal">
+      <div class="between">
+        <strong>🛒 Dükkan / Tedarik Pazarı</strong>
+        <button class="btn-sm" onclick="closeModal('marketModal')">Kapat</button>
+      </div>
+      <div id="marketList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button id="nextDayBtn" class="btn-green" style="display:none;" onclick="nextDay()">▶ Sonraki Güne Geç</button>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "benim_dukkanim_v4";
+
+    const DIFFS = {
+      easy: { label: "Kolay", drain: 0.55, payMult: 1.5, costMult: 0.5 },
+      medium: { label: "Orta", drain: 1.0, payMult: 1.0, costMult: 1.0 },
+      hard: { label: "Zor", drain: 1.45, payMult: 0.8, costMult: 1.25 }
+    };
+
+    const SHOPS = {
+      donerci: {
+        name: "Tavuk Dönerci",
+        icon: "🥙",
+        pillClass: "amber",
+        stationBg: "#92400e",
+        stationTitle: "🔪 Döner Tezgahı",
+        stationSub: "Sürükle = +1 Dilim",
+        mode: "doner",
+        items: {
+          meat: { name: "Tavuk Döner & Lavaş", icon: "🍗", basePrice: 6, baseCap: 10 },
+          ayran: { name: "Ayran", icon: "🥛", basePrice: 4, baseCap: 6 },
+          hot: { name: "Acı Sos", icon: "🌶️", basePrice: 3, baseCap: 5 },
+          mayo: { name: "Sarımsaklı Mayonez", icon: "🧄", basePrice: 3, baseCap: 5 },
+          pickle: { name: "Turşu", icon: "🥒", basePrice: 3, baseCap: 5 }
+        },
+        tasks: [
+          { title: "Turşulu Dürüm", icon: "🥒", req: ["pickle"], cutsNeeded: 3, basePay: 19 },
+          { title: "Acılı Dürüm", icon: "🌶️", req: ["hot"], cutsNeeded: 3, basePay: 20 },
+          { title: "Mayonezli Dürüm", icon: "🧄", req: ["mayo"], cutsNeeded: 3, basePay: 19 },
+          { title: "Ayranlı Dürüm", icon: "🥛", req: ["ayran"], cutsNeeded: 3, basePay: 22 }
+        ]
+      },
+      bakkal: {
+        name: "Mahalle Bakkalı",
+        icon: "🛒",
+        pillClass: "green",
+        stationBg: "#047857",
+        stationTitle: "📦 Bakkal Tezgahı",
+        stationSub: "Ürün Okutma Alanı",
+        mode: "barcode",
+        items: {
+          breadSoda: { name: "Ekmek & Süt", icon: "🥖", basePrice: 5, baseCap: 10 },
+          juice: { name: "Meyve Suyu", icon: "🧃", basePrice: 4, baseCap: 6 },
+          cheese: { name: "Peynir", icon: "🧀", basePrice: 6, baseCap: 5 },
+          olive: { name: "Zeytin", icon: "🫒", basePrice: 5, baseCap: 5 },
+          candy: { name: "Şekerleme", icon: "🍬", basePrice: 4, baseCap: 5 }
+        },
+        tasks: [
+          { title: "Ekmek & Süt", icon: "🥖", scanCount: 3, stockKey: "breadSoda", basePay: 18 },
+          { title: "Kahvaltı Okutma", icon: "🧀", scanCount: 3, stockKey: "cheese", basePay: 21 },
+          { title: "İçecek Okutma", icon: "🧃", scanCount: 3, stockKey: "juice", basePay: 19 }
+        ]
+      },
+      manav: {
+        name: "Mahalle Manavı",
+        icon: "🥬",
+        pillClass: "amber",
+        stationBg: "#4d7c0f",
+        stationTitle: "⚖️ Manav Tezgahı",
+        stationSub: "Tartım Alanı",
+        mode: "scale",
+        items: {
+          veggie: { name: "Domates & Salatalık", icon: "🍅", basePrice: 5, baseCap: 10 },
+          juice: { name: "Taze Meyve Suyu", icon: "🍹", basePrice: 5, baseCap: 6 },
+          apple: { name: "Kırmızı Elma", icon: "🍎", basePrice: 4, baseCap: 5 },
+          banana: { name: "Yerli Muz", icon: "🍌", basePrice: 5, baseCap: 5 },
+          berry: { name: "Çilek", icon: "🍓", basePrice: 5, baseCap: 5 }
+        },
+        tasks: [
+          { title: "Muz Tartımı", icon: "🍌", targetKg: 2.5, stockKey: "banana", basePay: 19 },
+          { title: "Elma Tartımı", icon: "🍎", targetKg: 2.0, stockKey: "apple", basePay: 18 },
+          { title: "Çilek Tartımı", icon: "🍓", targetKg: 1.5, stockKey: "berry", basePay: 22 }
+        ]
+      },
+      kirtasiye: {
+        name: "Okul Kırtasiyesi",
+        icon: "📚",
+        pillClass: "blue",
+        stationBg: "#3730a3",
+        stationTitle: "📏 Kırtasiye Tezgahı",
+        stationSub: "Barkod Okutma Alanı",
+        mode: "barcode",
+        items: {
+          notebook: { name: "Defter & Kalem", icon: "📓", basePrice: 6, baseCap: 10 },
+          paper: { name: "Fotokopi Kağıdı", icon: "📄", basePrice: 4, baseCap: 6 },
+          paint: { name: "Boya Seti", icon: "🎨", basePrice: 5, baseCap: 5 },
+          folder: { name: "Sunum Dosyası", icon: "📁", basePrice: 4, baseCap: 5 },
+          eraser: { name: "Silgi & Cetvel", icon: "📐", basePrice: 3, baseCap: 5 }
+        },
+        tasks: [
+          { title: "Defter & Kalem Seti", icon: "📓", scanCount: 3, stockKey: "notebook", basePay: 19 },
+          { title: "Okul Seti Okutma", icon: "🎨", scanCount: 3, stockKey: "paint", basePay: 22 },
+          { title: "Dosya & Kağıt Seti", icon: "📁", scanCount: 3, stockKey: "folder", basePay: 18 }
+        ]
+      }
+    };
+
+    function createStock(shopKey) {
+      const items = SHOPS[shopKey].items;
+      const s = {};
+      Object.keys(items).forEach(k => {
+        s[k] = items[k].baseCap;
+      });
+      return s;
+    }
+
+    function initialState(shopKey = "donerci") {
+      return {
+        started: false,
+        screen: "home",
+        shopKey,
+        day: 1,
+        money: 120,
+        dailyIncome: 0,
+        dailyPenalty: 0,
+        dailyDelivered: 0,
+        servedTotal: 0,
+        difficulty: "medium",
+        sound: true,
+        storageLv: 1,
+        staffLv: 0,
+        speedLv: 1,
+        stock: createStock(shopKey),
+        dayTimeLeft: 59,
+        dailyQuota: 5,
+        spawnedToday: 0,
+        customers: [],
+        selectedCustomerId: null,
+        cutsDone: 0,
+        addedIngs: [],
+        scannedCount: 0,
+        scaleKg: 0.0,
+        dayEnded: false
+      };
+    }
+
+    let state = loadState();
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return initialState("donerci");
+        const p = JSON.parse(raw);
+        const sk = SHOPS[p.shopKey] ? p.shopKey : "donerci";
+        const base = initialState(sk);
+        return { ...base, ...p, shopKey: sk, stock: { ...base.stock, ...(p.stock || {}) } };
+      } catch (e) {
+        return initialState("donerci");
+      }
+    }
+
+    function currentShop() {
+      return SHOPS[state.shopKey] || SHOPS.donerci;
+    }
+
+    function saveState(tag = "") {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        const el = document.getElementById("saveStatusText");
+        if (el) el.textContent = tag ? `✓ Kaydedildi (${tag})` : "✓ Kaydedildi";
+      } catch (e) {}
+    }
+
+    function beep(freq = 640, dur = 0.05) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        g.gain.value = 0.05;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function getMaxCap(key) {
+      const it = currentShop().items[key];
+      return (it ? it.baseCap : 6) + (state.storageLv - 1) * 4;
+    }
+
+    function getSupplyCost(key) {
+      const it = currentShop().items[key];
+      return Math.max(1, Math.round((it ? it.basePrice : 4) * DIFFS[state.difficulty].costMult));
+    }
+
+    function getStorageCost() {
+      let base = 45 + (state.storageLv - 1) * 25;
+      if (state.storageLv > 5) base = base * Math.pow(2, state.storageLv - 5);
+      return Math.round(base * DIFFS[state.difficulty].costMult);
+    }
+
+    function getStaffCost() {
+      return Math.round((70 + state.staffLv * 55) * DIFFS[state.difficulty].costMult);
+    }
+
+    function getSpeedCost() {
+      return Math.round((50 + (state.speedLv - 1) * 35) * DIFFS[state.difficulty].costMult);
+    }
+
+    function getCustomerCapacity() {
+      return 1 + state.staffLv;
+    }
+
+    function switchScreen(scr) {
+      state.screen = scr;
+      document.getElementById("homeScreen").classList.toggle("active", scr === "home");
+      document.getElementById("gameScreen").classList.toggle("active", scr === "game");
+      document.getElementById("appWrap").classList.toggle("in-game", scr === "game");
+      saveState();
+      render();
+    }
+
+    function goHome() {
+      switchScreen("home");
+    }
+
+    function handlePlay() {
+      beep(660, 0.06);
+      if (!state.started) {
+        openModal("shopModal");
+        return;
+      }
+      switchScreen("game");
+    }
+
+    function startNewShop(shopKey) {
+      beep(740, 0.07);
+      const diff = state.difficulty;
+      const snd = state.sound;
+      state = initialState(shopKey);
+      state.started = true;
+      state.difficulty = diff;
+      state.sound = snd;
+      beginDay(1);
+      closeModal("shopModal");
+      switchScreen("game");
+    }
+
+    function beginDay(dayNum) {
+      state.day = dayNum;
+      state.dayTimeLeft = 59;
+      state.dailyQuota = 4 + dayNum;
+      state.spawnedToday = 0;
+      state.dailyIncome = 0;
+      state.dailyPenalty = 0;
+      state.dailyDelivered = 0;
+      state.customers = [];
+      resetPrep();
+      state.dayEnded = false;
+      spawnCustomer();
+      saveState("yeni gün");
+    }
+
+    function resetPrep() {
+      state.cutsDone = 0;
+      state.addedIngs = [];
+      state.scannedCount = 0;
+      state.scaleKg = 0.0;
+    }
+
+    function spawnCustomer() {
+      if (state.dayEnded) return;
+      if (state.spawnedToday >= state.dailyQuota) return;
+      if (state.customers.length >= getCustomerCapacity()) return;
+
+      const shop = currentShop();
+      const names = ["Ali", "Elif", "Mert", "Zeynep", "Kerem", "Aslı"];
+      const name = names[(state.spawnedToday + state.day - 1) % names.length];
+      const task = shop.tasks[(state.spawnedToday + state.day - 1) % shop.tasks.length];
+      const pay = Math.round((task.basePay + (state.day - 1) * 2) * DIFFS[state.difficulty].payMult);
+
+      state.spawnedToday += 1;
+      const c = {
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        task,
+        pay,
+        patience: 100
+      };
+      state.customers.push(c);
+      if (!state.selectedCustomerId) state.selectedCustomerId = c.id;
+      saveState("müşteri");
+    }
+
+    function getSelectedCustomer() {
+      if (!state.customers.length) return null;
+      let found = state.customers.find(c => c.id === state.selectedCustomerId);
+      if (!found) {
+        found = state.customers[0];
+        state.selectedCustomerId = found.id;
+      }
+      return found;
+    }
+
+    function selectCustomer(id) {
+      state.selectedCustomerId = id;
+      resetPrep();
+      render();
+    }
+
+    function addPenalty(amount = 10) {
+      state.money -= amount;
+      state.dailyPenalty += amount;
+      beep(210, 0.1);
+    }
+
+    function performDonerCut() {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      const needed = cust.task.cutsNeeded || 3;
+      if (state.cutsDone < needed) {
+        state.cutsDone += 1;
+        if ((state.stock.meat || 0) > 0) state.stock.meat -= 1;
+        beep(880, 0.04);
+        saveState("kesim");
+        render();
+      }
+    }
+
+    function addDonerExtra(key) {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      if ((state.stock[key] || 0) <= 0) {
+        beep(220, 0.08);
+        return;
+      }
+      if (!state.addedIngs.includes(key)) {
+        state.stock[key] -= 1;
+        state.addedIngs.push(key);
+        beep(720, 0.05);
+        saveState("malzeme");
+        render();
+      }
+    }
+
+    function finishDonerOrder() {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      const needed = cust.task.cutsNeeded || 3;
+      const req = cust.task.req || [];
+      const hasAllReq = req.every(r => state.addedIngs.includes(r));
+
+      if (state.cutsDone >= needed && hasAllReq) {
+        completeOrder(cust);
+      } else {
+        addPenalty(10);
+        removeCustomer(cust.id);
+        render();
+      }
+    }
+
+    function performBarcodeScan() {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      const goal = cust.task.scanCount || 3;
+      if (state.scannedCount < goal) {
+        state.scannedCount += 1;
+        const sKey = cust.task.stockKey;
+        if (sKey && (state.stock[sKey] || 0) > 0) state.stock[sKey] -= 1;
+        beep(850, 0.05);
+        saveState("barkod");
+        if (state.scannedCount >= goal) {
+          completeOrder(cust);
+        }
+        render();
+      }
+    }
+
+    function addScaleWeight(delta) {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      state.scaleKg = Math.round((state.scaleKg + delta) * 10) / 10;
+      beep(700, 0.04);
+      render();
+    }
+
+    function resetScaleWeight() {
+      state.scaleKg = 0.0;
+      beep(420, 0.04);
+      render();
+    }
+
+    function confirmScaleOrder() {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      const target = cust.task.targetKg || 2.0;
+      if (Math.abs(state.scaleKg - target) < 0.05) {
+        const sKey = cust.task.stockKey;
+        if (sKey && (state.stock[sKey] || 0) > 0) state.stock[sKey] -= 1;
+        completeOrder(cust);
+      } else {
+        addPenalty(10);
+        removeCustomer(cust.id);
+      }
+      render();
+    }
+
+    function completeOrder(cust) {
+      state.money += cust.pay;
+      state.dailyIncome += cust.pay;
+      state.dailyDelivered += 1;
+      state.servedTotal += 1;
+      beep(920, 0.08);
+      removeCustomer(cust.id);
+      saveState("teslim");
+    }
+
+    function rejectCustomer() {
+      const cust = getSelectedCustomer();
+      if (!cust || state.dayEnded) return;
+      addPenalty(10);
+      removeCustomer(cust.id);
+      render();
+    }
+
+    function removeCustomer(id) {
+      state.customers = state.customers.filter(c => c.id !== id);
+      resetPrep();
+      state.selectedCustomerId = state.customers[0] ? state.customers[0].id : null;
+      spawnCustomer();
+      if (state.customers.length === 0 && state.spawnedToday >= state.dailyQuota) {
+        finishDay(false);
+      }
+    }
+
+    function stationQuickAction() {
+      const shop = currentShop();
+      const el = document.getElementById("stageStation");
+      el.classList.remove("slice-flash");
+      void el.offsetWidth;
+      el.classList.add("slice-flash");
+      if (shop.mode === "doner") performDonerCut();
+      else if (shop.mode === "barcode") performBarcodeScan();
+      else if (shop.mode === "scale") addScaleWeight(0.5);
+    }
+
+    function endDayEarly() {
+      if (state.dayEnded) {
+        openModal("marketModal");
+        return;
+      }
+      const unserved = state.customers.length + Math.max(0, state.dailyQuota - state.spawnedToday);
+      if (unserved > 0) {
+        addPenalty(unserved * 10);
+      }
+      finishDay(true);
+    }
+
+    function finishDay(early) {
+      state.dayEnded = true;
+      state.customers = [];
+      resetPrep();
+      saveState(early ? "erken kapama" : "gün sonu");
+      render();
+      openModal("marketModal");
+    }
+
+    function nextDay() {
+      closeModal("marketModal");
+      beginDay(state.day + 1);
+      render();
+    }
+
+    function buySupply(key) {
+      const cost = getSupplyCost(key);
+      if (state.money < cost || (state.stock[key] || 0) >= getMaxCap(key)) return;
+      state.money -= cost;
+      state.stock[key] = (state.stock[key] || 0) + 1;
+      beep(620, 0.05);
+      saveState("tedarik");
+      render();
+    }
+
+    function buyStorage() {
+      const cost = getStorageCost();
+      if (state.money < cost) return;
+      state.money -= cost;
+      state.storageLv += 1;
+      beep(840, 0.08);
+      saveState("depo");
+      render();
+    }
+
+    function buyStaff() {
+      const cost = getStaffCost();
+      if (state.money < cost) return;
+      state.money -= cost;
+      state.staffLv += 1;
+      spawnCustomer();
+      beep(840, 0.08);
+      saveState("çalışan");
+      render();
+    }
+
+    function buySpeed() {
+      const cost = getSpeedCost();
+      if (state.money < cost) return;
+      state.money -= cost;
+      state.speedLv += 1;
+      beep(840, 0.08);
+      saveState("hız");
+      render();
+    }
+
+    function setDifficulty(d) {
+      state.difficulty = d;
+      saveState("zorluk");
+      render();
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState("ses");
+      render();
+    }
+
+    function resetGame() {
+      if (!confirm("Tüm para, gün, stok ve yükseltme kayıtları silinecek. Emin misin?")) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = initialState(state.shopKey);
+      closeModal("settingsModal");
+      switchScreen("home");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      render();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeBackdrop(e, id) {
+      if (e.target && e.target.id === id) closeModal(id);
+    }
+
+    setInterval(() => {
+      if (state.screen === "game" && !state.dayEnded) {
+        if (state.dayTimeLeft > 0) state.dayTimeLeft -= 1;
+        const speedMit = Math.max(0.45, 1 - (state.speedLv - 1) * 0.08);
+        const drain = (1.8 + state.day * 0.12) * DIFFS[state.difficulty].drain * speedMit;
+
+        for (let i = state.customers.length - 1; i >= 0; i--) {
+          state.customers[i].patience -= drain;
+          if (state.customers[i].patience <= 0) {
+            addPenalty(10);
+            removeCustomer(state.customers[i].id);
+          }
+        }
+
+        if (state.dayTimeLeft <= 0 && !state.dayEnded) {
+          const left = state.customers.length + Math.max(0, state.dailyQuota - state.spawnedToday);
+          if (left > 0) addPenalty(left * 10);
+          finishDay(false);
+        }
+        render();
+      }
+      saveState();
+    }, 1000);
+
+    function render() {
+      const diff = DIFFS[state.difficulty];
+      const shop = currentShop();
+      const items = shop.items;
+
+      // Ana Ekran
+      document.getElementById("homeDay").textContent = `Gün ${state.day}`;
+      document.getElementById("homeMoney").textContent = `${state.money} ₺`;
+      document.getElementById("homeServed").textContent = state.servedTotal;
+      document.getElementById("homeDiffLabel").textContent = diff.label;
+      document.getElementById("continueBtn").textContent = state.started
+        ? `▶ Devam Et (${shop.name} • Gün ${state.day})`
+        : "▶ Oyna";
+
+      // Ayarlar
+      ["easy", "medium", "hard"].forEach(k => {
+        const c = document.getElementById("diffCard-" + k);
+        if (c) c.className = "diff-card" + (state.difficulty === k ? " active" : "");
+      });
+      document.getElementById("soundSetBtn").textContent = state.sound ? "Açık 🔊" : "Kapalı 🔇";
+
+      // Üst Bar
+      const badge = document.getElementById("topShopBadge");
+      badge.className = `pill ${shop.pillClass}`;
+      badge.textContent = `${shop.icon} ${shop.name}`;
+      document.getElementById("topDayBadge").textContent = `Gün ${state.day}`;
+      document.getElementById("topMoneyBadge").textContent = `${state.money} ₺`;
+      document.getElementById("topCustBadge").textContent = `Müşteri: ${state.customers.length}/${getCustomerCapacity()}`;
+      document.getElementById("topTimerBadge").textContent = `${state.dayTimeLeft}s`;
+      document.getElementById("topDiffBadge").textContent = diff.label;
+      document.getElementById("soundMiniBtn").textContent = state.sound ? "🔊" : "🔇";
+
+      // Stoklar
+      document.getElementById("stockPills").innerHTML = Object.keys(items).map(k => `
+        <span class="pill">${items[k].icon} ${items[k].name}: <strong>${state.stock[k] || 0}/${getMaxCap(k)}</strong></span>
+      `).join("");
+
+      // Sahne
+      const sel = getSelectedCustomer();
+      const charBox = document.getElementById("charBox");
+      if (sel) {
+        charBox.style.display = "flex";
+        document.getElementById("bubbleIcon").textContent = sel.task.icon;
+        document.getElementById("charAvatar").textContent = sel.name[0];
+        const pct = Math.max(0, Math.round(sel.patience));
+        const fill = document.getElementById("miniPatienceFill");
+        fill.style.width = pct + "%";
+        fill.style.background = pct > 40 ? "var(--green)" : "var(--red)";
+      } else {
+        charBox.style.display = "none";
+      }
+
+      const stEl = document.getElementById("stageStation");
+      stEl.style.background = shop.stationBg;
+      document.getElementById("stationTitle").textContent = shop.stationTitle;
+      document.getElementById("stationSub").textContent = shop.stationSub;
+
+      // Müşteriler
+      document.getElementById("capInfo").textContent = `Kapasite: ${getCustomerCapacity()} • Günlük: ${state.dailyQuota}`;
+      const custBox = document.getElementById("customersBox");
+      if (!state.customers.length) {
+        custBox.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">Şu an sırada müşteri yok.</div>`;
+      } else {
+        custBox.innerHTML = state.customers.map(c => {
+          const isSel = sel && sel.id === c.id;
+          const pct = Math.max(0, Math.round(c.patience));
+          return `
+            <div class="cust-card" onclick="selectCustomer('${c.id}')" style="border-color:${isSel ? '#eab308' : 'var(--border)'}; background:${isSel ? '#fefce8' : 'var(--soft)'};">
+              <div class="between">
+                <strong>${c.name}</strong>
+                <span style="font-size:0.78rem; font-weight:700; color:#b45309;">${isSel ? "Seçili" : "Seç"}</span>
+              </div>
+              <div class="p-bar"><div style="width:${pct}%; background:${pct > 40 ? 'var(--green)' : 'var(--red)'};"></div></div>
+              <div class="between" style="font-size:0.84rem;">
+                <span>${c.task.icon} ${c.task.title}</span>
+                <strong style="color:var(--green);">${c.pay} ₺</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Hazırlama Masası
+      const prepBody = document.getElementById("prepBody");
+      if (!sel) {
+        document.getElementById("prepSub").textContent = "Bekleyen müşteri yok";
+        prepBody.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); text-align:center;">Yeni müşteri bekleniyor...</div>`;
+      } else {
+        document.getElementById("prepSub").textContent = `${sel.name} — ${sel.task.title}`;
+
+        if (shop.mode === "doner") {
+          const needed = sel.task.cutsNeeded || 3;
+          const reqItemKey = (sel.task.req && sel.task.req[0]) || "pickle";
+          const reqItem = items[reqItemKey] || { icon: "🥒", name: "Turşu" };
+          const step1Done = state.cutsDone >= needed;
+          const step2Done = state.addedIngs.includes(reqItemKey);
+
+          prepBody.innerHTML = `
+            <div class="doner-split">
+              <div id="donerPad" class="cut-pad" onclick="performDonerCut()">
+                <div style="font-size:0.78rem; font-weight:800; color:#854d0e;">Kesim: ${state.cutsDone} / ${needed}</div>
+                <div style="font-size:1.7rem;">🍗</div>
+                <div style="font-size:0.72rem; font-weight:700; color:#92400e;">Aşağı Sürükle & Bırak</div>
+              </div>
+              <div class="step-stack">
+                <div style="font-size:0.76rem; font-weight:800; color:#0f172a;">İstenen: <span style="color:#b45309;">${reqItem.name}</span></div>
+                <div class="step-btn ${step1Done ? 'step-done' : 'step-active'}">1. Eti Lavaşta Topla</div>
+                <button class="step-btn ${state.addedIngs.includes('hot') ? 'step-done' : ''}" onclick="addDonerExtra('hot')">🌶️ Acı Sos</button>
+                <button class="step-btn ${state.addedIngs.includes('mayo') ? 'step-done' : ''}" onclick="addDonerExtra('mayo')">🧄 Mayonez</button>
+                <button class="step-btn ${state.addedIngs.includes('pickle') ? 'step-done' : ''}" onclick="addDonerExtra('pickle')">🥒 Turşu</button>
+              </div>
+            </div>
+            <button class="approve-btn ${step1Done && step2Done ? 'ready' : ''}" onclick="finishDonerOrder()">Lavaş Sar & Teslim Et</button>
+          `;
+
+          const pad = document.getElementById("donerPad");
+          let sy = 0, down = false, triggered = false;
+          pad.addEventListener("pointerdown", e => {
+            pad.setPointerCapture(e.pointerId);
+            down = true; sy = e.clientY; triggered = false;
+          });
+          pad.addEventListener("pointermove", e => {
+            if (!down || triggered) return;
+            if (e.clientY - sy >= 24) {
+              triggered = true;
+              performDonerCut();
+            }
+          });
+          const upPad = () => { down = false; triggered = false; };
+          pad.addEventListener("pointerup", upPad);
+          pad.addEventListener("pointercancel", upPad);
+
+        } else if (shop.mode === "barcode") {
+          const goal = sel.task.scanCount || 3;
+          prepBody.innerHTML = `
+            <div class="between" style="font-size:0.82rem; font-weight:800;">
+              <span>Tamamlanan: ${state.scannedCount} / ${goal}</span>
+              <span style="color:#047857;">Ürünü sağa sürükle</span>
+            </div>
+            <div id="barcodeZone" class="barcode-zone">
+              <div id="scanTile" class="item-tile" onclick="performBarcodeScan()">${sel.task.icon}</div>
+              <div class="barcode-tag" onclick="performBarcodeScan()">BARKOD</div>
+            </div>
+          `;
+
+          const tile = document.getElementById("scanTile");
+          let sx = 0, dragging = false, scanned = false;
+          tile.addEventListener("pointerdown", e => {
+            tile.setPointerCapture(e.pointerId);
+            dragging = true; sx = e.clientX; scanned = false;
+          });
+          tile.addEventListener("pointermove", e => {
+            if (!dragging || scanned) return;
+            if (e.clientX - sx >= 36) {
+              scanned = true;
+              performBarcodeScan();
+            }
+          });
+          const endScan = () => { dragging = false; scanned = false; };
+          tile.addEventListener("pointerup", endScan);
+          tile.addEventListener("pointercancel", endScan);
+
+        } else if (shop.mode === "scale") {
+          const target = (sel.task.targetKg || 2.5).toFixed(1);
+          const current = state.scaleKg.toFixed(1);
+          prepBody.innerHTML = `
+            <div class="scale-panel">
+              <div class="between">
+                <strong style="font-size:0.88rem;">${sel.task.icon} ${items[sel.task.stockKey].name}</strong>
+                <span class="pill amber">Hedef: ${target} kg</span>
+              </div>
+              <div class="scale-readout">
+                <small>Terazi</small>
+                <strong>${current} kg</strong>
+              </div>
+              <div class="scale-btns">
+                <button onclick="addScaleWeight(0.5)">+0.5 kg</button>
+                <button onclick="addScaleWeight(0.1)">+0.1 kg</button>
+                <button class="reset-btn" onclick="resetScaleWeight()">Sıfırla</button>
+              </div>
+              <button class="approve-btn ready" onclick="confirmScaleOrder()">Tartıyı Onayla & Teslim Et</button>
+            </div>
+          `;
+        }
+      }
+
+      // Günlük Özet Şeridi
+      document.getElementById("sumIncome").textContent = `+${state.dailyIncome} ₺`;
+      document.getElementById("sumPenalty").textContent = `-${state.dailyPenalty} ₺`;
+      document.getElementById("sumDelivered").textContent = state.dailyDelivered;
+
+      // Geliştirme Modalı
+      const storCost = getStorageCost();
+      const staffCost = getStaffCost();
+      const speedCost = getSpeedCost();
+      document.getElementById("upgradeList").innerHTML = `
+        <div class="list-item">
+          <div>
+            <strong>📦 Depoyu Yükselt (Sv. ${state.storageLv} / ∞)</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">Tüm stok kapasitesi +4 • Ücret: ${storCost} ₺</div>
+          </div>
+          <button class="btn-sm btn-green" ${state.money < storCost ? "disabled" : ""} onclick="buyStorage()">Yükselt</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <strong>👨‍🍳 Çalışan Al (Sv. ${state.staffLv})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">Aynı anda müşteri kapasitesi +1 • Ücret: ${staffCost} ₺</div>
+          </div>
+          <button class="btn-sm btn-green" ${state.money < staffCost ? "disabled" : ""} onclick="buyStaff()">Al</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <strong>⚡ Servis Hızı (Sv. ${state.speedLv})</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">Müşteriler daha geç sabırsızlanır • Ücret: ${speedCost} ₺</div>
+          </div>
+          <button class="btn-sm btn-green" ${state.money < speedCost ? "disabled" : ""} onclick="buySpeed()">Geliştir</button>
+        </div>
+      `;
+
+      // Tedarik Pazarı Modalı
+      document.getElementById("marketList").innerHTML = Object.keys(items).map(k => {
+        const unit = getSupplyCost(k);
+        const cap = getMaxCap(k);
+        const full = (state.stock[k] || 0) >= cap;
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${items[k].icon} ${items[k].name}</strong>
+              <div style="font-size:0.76rem; color:var(--muted);">Stok: ${state.stock[k] || 0}/${cap} • Birim: ${unit} ₺</div>
+            </div>
+            <button class="btn-sm btn-green" ${state.money < unit || full ? "disabled" : ""} onclick="buySupply('${k}')">+1 Al</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("nextDayBtn").style.display = state.dayEnded ? "block" : "none";
+    }
+
+    render();
+  </script>
+</body>
+</html>
